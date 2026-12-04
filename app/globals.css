@@ -756,6 +756,10 @@ html[data-hero-overlay] body {
 html[data-hero-overlay] body::before {
   opacity: 0;
 }
+::view-transition {
+  pointer-events: none;
+}
+
 /* The tapped product photo travels into the product gallery, slowly enough to follow. */
 ::view-transition-group(.morph) {
   animation-duration: 1.6s;

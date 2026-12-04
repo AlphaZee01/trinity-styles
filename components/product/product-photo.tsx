@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, type MouseEvent, type ReactNode } from "react";
+import { useRef, ViewTransition, type MouseEvent, type ReactNode } from "react";
 
 export function productPhotoName(slug: string) {
   return `product-${slug}`;
@@ -41,6 +41,14 @@ function rememberedSource(slug: string) {
   } catch {
     return "runway";
   }
+}
+
+function morphDestinationReady(name: string) {
+  for (const element of document.querySelectorAll<HTMLElement>("[data-product-destination]")) {
+    const assigned = element.style.viewTransitionName || getComputedStyle(element).viewTransitionName;
+    if (assigned === name) return true;
+  }
+  return false;
 }
 
 function landingPhoto(slug: string, source: string) {
@@ -91,7 +99,7 @@ function runMorph(go: () => void, settle: () => boolean) {
       return new Promise<void>((resolve) => {
         const begun = performance.now();
         const tick = () => {
-          if (settle() || performance.now() - begun > 1600) resolve();
+          if (settle() || performance.now() - begun > 5000) resolve();
           else setTimeout(tick, 32);
         };
         setTimeout(tick, 0);
@@ -124,21 +132,13 @@ function tagPhoto(node: HTMLElement, slug: string) {
  * while this one is already running.
  */
 export function openProduct(router: ProductRouter, node: HTMLElement | null, slug: string, href = `/product/${slug}`) {
-  const name = productPhotoName(slug);
   if (node) {
-    tagPhoto(node, slug);
     rememberMorph(slug, node);
+    // Runway and rail photos are not wrapped in React ViewTransition.
+    if (node.dataset.look != null || node.classList.contains("runway-shot")) tagPhoto(node, slug);
   }
-  const go = () => router.push(href);
-  if (!node) {
-    go();
-    return;
-  }
-  runMorph(go, () =>
-    [...document.querySelectorAll<HTMLElement>("[data-product-destination]")].some(
-      (element) => element.style.viewTransitionName === name,
-    ),
-  );
+  router.prefetch(href);
+  router.push(href);
 }
 
 /** Shrink the gallery back into the photo it grew from. */
@@ -153,6 +153,7 @@ export function returnFromProduct(router: ProductRouter, slug: string) {
   runMorph(
     () => router.back(),
     () => {
+      if (morphDestinationReady(name)) return true;
       const node = landingPhoto(slug, source);
       if (!node || node.getBoundingClientRect().width < 1) return false;
       tagPhoto(node, slug);
@@ -182,9 +183,13 @@ export function ProductPhoto({
     openProduct(router, ref.current, slug);
   }
 
+  const name = productPhotoName(slug);
+
   return (
-    <div ref={ref} data-product-photo="" data-slug={slug} className={className} onClick={followLink}>
-      {children}
-    </div>
+    <ViewTransition name={name} share="morph" default="none">
+      <div ref={ref} data-product-photo="" data-slug={slug} className={className} onClick={followLink}>
+        {children}
+      </div>
+    </ViewTransition>
   );
 }

@@ -34,11 +34,8 @@ export function CatalogSkeleton() {
 export function ProductSkeleton({ transitionName }: { transitionName?: string }) {
   return (
     <div className="mx-auto max-w-md space-y-5">
-      <ViewTransition name={transitionName} share="morph" exit="morph" enter="morph" update="none">
-        <Skeleton
-          className="aspect-[3/4] w-full rounded-3xl"
-          style={transitionName ? { viewTransitionName: transitionName, viewTransitionClass: "morph" } : undefined}
-        />
+      <ViewTransition name={transitionName} share="morph" default="none">
+        <Skeleton className="aspect-[3/4] w-full rounded-3xl" data-product-destination="" />
       </ViewTransition>
       <Skeleton className="h-10 w-3/4" />
       <Skeleton className="h-6 w-24" />

@@ -35,13 +35,12 @@ export function ProductGallery({
   return (
     <div>
       <div className="relative">
-        <ViewTransition name={transitionName} share="morph" exit="morph" enter="morph" update="none">
+        <ViewTransition name={transitionName} share="morph" default="none">
           <div
             ref={scroller}
             data-product-photo=""
-        data-product-destination=""
+            data-product-destination=""
             onScroll={onScroll}
-            style={transitionName ? { viewTransitionName: transitionName, viewTransitionClass: "morph" } : undefined}
             className="glass flex aspect-[3/4] w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-3xl bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {images.map((src, itemIndex) => (
