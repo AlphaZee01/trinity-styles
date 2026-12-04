@@ -1,4 +1,15 @@
 import type { NextConfig } from "next";
+import os from "os";
+
+function devOrigins() {
+  const origins = new Set<string>();
+  for (const entries of Object.values(os.networkInterfaces())) {
+    for (const entry of entries ?? []) {
+      if (entry.family === "IPv4" && !entry.internal) origins.add(entry.address);
+    }
+  }
+  return [...origins];
+}
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -25,8 +36,19 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Phones open the dev server by its LAN address. Without this, Next blocks
+  // the client scripts, so the runway and collection never start.
+  allowedDevOrigins: devOrigins(),
   output: "standalone",
   poweredByHeader: false,
+  serverExternalPackages: ["@imgly/background-removal-node", "onnxruntime-node", "sharp"],
+  outputFileTracingIncludes: {
+    "/api/admin/upload": [
+      "./lib/remove-product-background.mjs",
+      "./node_modules/@imgly/background-removal-node/**/*",
+      "./node_modules/onnxruntime-node/**/*",
+    ],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

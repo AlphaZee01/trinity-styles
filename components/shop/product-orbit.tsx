@@ -31,6 +31,7 @@ type Wheel = {
   dragging: boolean;
   moved: boolean;
   startX: number;
+  startY: number;
   lastX: number;
   radius: number;
   active: number;
@@ -50,6 +51,7 @@ export function ProductOrbit({ products }: { products: OrbitProduct[] }) {
     dragging: false,
     moved: false,
     startX: 0,
+    startY: 0,
     lastX: 0,
     radius: 240,
     active: 0,
@@ -133,18 +135,30 @@ export function ProductOrbit({ products }: { products: OrbitProduct[] }) {
       s.dragging = true;
       s.moved = false;
       s.startX = s.lastX = e.clientX;
+      s.startY = e.clientY;
       s.target = null;
       s.vel = 0;
       start();
     };
     const onMove = (e: PointerEvent) => {
       if (!s.dragging) return;
-      if (!s.moved && Math.abs(e.clientX - s.startX) > DRAG_PX) {
+      const dx = e.clientX - s.startX;
+      const dy = e.clientY - s.startY;
+      if (!s.moved) {
+        if (Math.abs(dx) < DRAG_PX && Math.abs(dy) < DRAG_PX) return;
+        // A vertical swipe still scrolls the page. A sideways swipe turns the wheel.
+        if (Math.abs(dy) > Math.abs(dx)) {
+          s.dragging = false;
+          return;
+        }
         s.moved = true;
-        stage.setPointerCapture(e.pointerId);
+        try {
+          stage.setPointerCapture(e.pointerId);
+        } catch {
+          /* The finger is still over the wheel. */
+        }
         stage.dataset.dragging = "true";
       }
-      if (!s.moved) return;
       // The front item follows the pointer, so the rotation runs against the drag direction.
       const d = (e.clientX - s.lastX) / s.radius;
       s.lastX = e.clientX;
@@ -248,8 +262,8 @@ export function ProductOrbit({ products }: { products: OrbitProduct[] }) {
               draggable={false}
               tabIndex={i === active ? 0 : -1}
               aria-label={product.name}
-              className="absolute top-1/2 left-1/2 block will-change-transform"
-              style={{ width: "var(--w)", marginLeft: "calc(var(--w) / -2)", marginTop: "calc(var(--w) * -0.6667)" }}
+              className="absolute top-1/2 left-1/2 block touch-pan-y will-change-transform"
+              style={{ width: "var(--w)", marginLeft: "calc(var(--w) / -2)", marginTop: "calc(var(--w) * -0.6667)", touchAction: "pan-y" }}
             >
               <ProductPhoto slug={product.slug} className="glass relative aspect-[3/4] overflow-hidden rounded-2xl bg-muted">
                 {product.image ? (

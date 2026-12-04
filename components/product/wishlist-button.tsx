@@ -13,7 +13,7 @@ export function WishlistButton({
 }: {
   productId: string;
   productName?: string;
-  appearance?: "row" | "float";
+  appearance?: "row" | "float" | "rail";
 }) {
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -81,6 +81,21 @@ export function WishlistButton({
       strokeWidth={1.75}
     />
   );
+
+  if (appearance === "rail") {
+    return (
+      <button
+        type="button"
+        aria-label={saved ? "Saved to wishlist" : `Save ${productName ?? "piece"}`}
+        aria-pressed={saved}
+        disabled={pending || saved}
+        onClick={save}
+        className="press absolute top-2 left-2 z-10 grid size-11 place-items-center rounded-full text-foreground"
+      >
+        {icon}
+      </button>
+    );
+  }
 
   if (appearance === "float") {
     return (

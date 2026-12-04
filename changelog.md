@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-01
+
+- A phone on the same network can load the live dev site, including the runway and collection motion.
+- Become the model opens the try-on modal for the look in front.
+- On a phone, the runway name and price sit under the model, centered on the look.
+- Product photo background removal is optional. Leave it off to keep the original photo.
+- Uploading a product photo removes its background and stores a transparent PNG.
+- The runway stage is taller on a phone, so the looks have more room.
+- Back returns to the same runway look. The line no longer jumps to the first piece.
+- Back plays that same 1.6s move in reverse, shrinking the gallery into the photo it came from.
+- Opening a piece grows that photo into the product page over 1.6s, so the move can be watched.
+- On a phone the runway line sits between the title and the controls, with the front look fully on screen. Opening a piece grows that photo into the product page.
+
+## 2026-11-30
+
+- Runway looks sit a little lower in the stage, so the front figure clears the heading.
+- Homepage All products is a runway. Drag, scroll, or the arrow keys walk the line forward; the piece in front carries a GH₵ price tag, and Become the model opens virtual try-on (sign-in first for a guest).
+- The page scrollbar is hidden. The page still scrolls.
+- Homepage hero no longer uses rounded corners on larger screens. The photo runs to the edge of the page, with no inset frame from the page padding.
+- Product photo transition no longer waits on animation frames. The page update finishes on a timer, so opening a product does not abort with a view-transition timeout.
+
 ## 2026-11-20
 
 - Product page: the wishlist and delivery row, and the three fabric notes under it, are removed. The photo now waits until the product gallery is on screen, then moves into that frame over 280ms.

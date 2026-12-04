@@ -4,6 +4,9 @@ import { isServiceRoleConfigured, isSupabaseConfigured } from "@/lib/env";
 import { prepareProductImage } from "@/lib/product-image";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export const runtime = "nodejs";
+export const maxDuration = 120;
+
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {
     if (process.env.NODE_ENV === "production") {
@@ -30,14 +33,18 @@ export async function POST(request: Request) {
 
   let prepared;
   try {
-    prepared = await prepareProductImage(Buffer.from(await file.arrayBuffer()));
-  } catch {
-    return NextResponse.json({ error: "Could not read that image" }, { status: 400 });
+    prepared = await prepareProductImage(Buffer.from(await file.arrayBuffer()), {
+      removeBackground: form.get("removeBackground") === "1",
+    });
+  } catch (error) {
+    const message = error instanceof Error && error.message === "Could not remove the background" ? error.message : "Could not read that image";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   const admin = createAdminClient();
   const baseName = file.name.replace(/[^a-zA-Z0-9.]/g, "-").replace(/\.[^.]+$/, "") || "photo";
-  const path = `${crypto.randomUUID()}-${baseName}.jpg`;
+  const extension = prepared.contentType === "image/png" ? "png" : "jpg";
+  const path = `${crypto.randomUUID()}-${baseName}.${extension}`;
   const { error } = await admin.storage.from("product-images").upload(path, prepared.bytes, {
     contentType: prepared.contentType,
     upsert: false,

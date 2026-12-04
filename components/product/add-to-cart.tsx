@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CircleHelp, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { TryOnPanel } from "@/components/try-on/try-on-panel";
@@ -46,6 +46,7 @@ export function AddToCart({
   sizeGuideNote,
   tryOnEnabled = true,
   signedIn = false,
+  openTryOn = false,
 }: {
   product: ProductWithVariants;
   isNew: boolean;
@@ -53,6 +54,7 @@ export function AddToCart({
   sizeGuideNote: string;
   tryOnEnabled?: boolean;
   signedIn?: boolean;
+  openTryOn?: boolean;
 }) {
   const variants = product.product_variants;
   const sizes = [...new Set(variants.map((item) => item.size))];
@@ -76,6 +78,10 @@ export function AddToCart({
   const added = hydrated && inBag;
   const notes = features[product.category] ?? features.default;
   const tagline = notes.map((note) => note.title).join(". ");
+
+  useEffect(() => {
+    if (openTryOn && signedIn && tryOnEnabled) setTryOnOpen(true);
+  }, [openTryOn, signedIn, tryOnEnabled]);
 
   function addToBag() {
     if (!variant || !inStock) return "unavailable" as const;
@@ -177,7 +183,7 @@ export function AddToCart({
           </button>
         ) : (
           <Link
-            href={`/login?next=${encodeURIComponent(`/product/${product.slug}`)}`}
+            href={`/login?next=${encodeURIComponent(`/product/${product.slug}?try=1`)}`}
             className="press cta-premium flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground"
           >
             <HangerIcon />

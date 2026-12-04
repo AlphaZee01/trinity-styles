@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { HomeHero } from "@/components/shop/home-hero";
 import { ProductOrbit, type OrbitProduct } from "@/components/shop/product-orbit";
-import { ProductRail } from "@/components/shop/product-rail";
+import { RunwayLookbook, type RunwayLook } from "@/components/shop/runway-lookbook";
+import { EmptyState } from "@/components/states";
 import { listProducts } from "@/lib/products";
+import { getResolvedTryOnSettings, isTryOnAiConfigured } from "@/lib/try-on-settings";
 import type { ProductWithVariants } from "@/lib/types";
 
 function heroSlides(catalog: ProductWithVariants[]) {
@@ -14,6 +16,24 @@ function heroSlides(catalog: ProductWithVariants[]) {
     if (urls.length >= 5) break;
   }
   return urls;
+}
+
+function toRunwayLook(product: ProductWithVariants): RunwayLook {
+  const variant = product.product_variants.find((item) => item.stock > 0) ?? product.product_variants[0];
+  const price = variant ? (variant.price_override ?? product.base_price) : product.base_price;
+  return {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    image: product.images[0] ?? null,
+    price,
+    compareAt: price < product.base_price ? product.base_price : null,
+    category: product.category,
+    variantId: variant?.id ?? null,
+    size: variant?.size ?? "",
+    color: variant?.color ?? "",
+    inStock: (variant?.stock ?? 0) > 0,
+  };
 }
 
 function toOrbitProduct(product: ProductWithVariants): OrbitProduct {
@@ -44,7 +64,13 @@ export default async function HomePage({
 }) {
   const { tab } = await searchParams;
   const audience = tab === "women" || tab === "men" || tab === "new" ? tab : "all";
-  const [catalog, newest] = await Promise.all([listProducts(), listProducts({ audience: "new" })]);
+  const [catalog, newest, tryOnSettings, tryOnReady] = await Promise.all([
+    listProducts(),
+    listProducts({ audience: "new" }),
+    getResolvedTryOnSettings(),
+    isTryOnAiConfigured(),
+  ]);
+  const tryOnEnabled = tryOnReady || (process.env.NODE_ENV !== "production" && tryOnSettings.useStubWhenUnconfigured);
   const slides = heroSlides(catalog);
   const orbitProducts = catalog.map(toOrbitProduct);
   const products =
@@ -62,9 +88,13 @@ export default async function HomePage({
 
       <ProductOrbit products={orbitProducts} />
 
-      <section>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-heading text-2xl tracking-tight">All products</h2>
+      <section className="space-y-4" aria-labelledby="all-products-heading">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {products.length === 0 ? (
+            <h2 id="all-products-heading" className="mr-auto font-heading text-2xl tracking-tight">
+              All products
+            </h2>
+          ) : null}
           <div className="flex flex-wrap gap-2" aria-label="Filter products">
             {audiences.map((item) => {
               const active = item.id === audience;
@@ -84,7 +114,20 @@ export default async function HomePage({
             })}
           </div>
         </div>
-        <ProductRail key={audience} products={products.map(toOrbitProduct)} newIds={audience === "new" ? newest.map((product) => product.id) : []} />
+        {products.length === 0 ? (
+          <EmptyState
+            title="Nothing in this selection"
+            description="Try All to see the full collection. A very long product name would still wrap in the runway and on each piece."
+          />
+        ) : (
+          <RunwayLookbook
+            key={audience}
+            looks={products.map(toRunwayLook)}
+            products={products}
+            tryOnEnabled={tryOnEnabled}
+            newIds={audience === "new" ? newest.map((product) => product.id) : []}
+          />
+        )}
       </section>
     </div>
   );

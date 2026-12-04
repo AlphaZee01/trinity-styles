@@ -62,7 +62,7 @@ export function HomeHero({ slides }: { slides: string[] }) {
   return (
     <section
       id="home-hero"
-      className="home-hero relative -mx-4 -mt-4 overflow-hidden sm:mx-0 sm:mt-0 sm:rounded-3xl"
+      className="home-hero relative -mx-4 -mt-4 overflow-hidden sm:-mx-6"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       aria-roledescription="carousel"

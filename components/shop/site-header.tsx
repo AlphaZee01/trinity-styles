@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { categories as defaultCategories } from "@/lib/demo-catalog";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { returnFromProduct } from "@/components/product/product-photo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useClientPathname } from "@/hooks/use-client-pathname";
 import { useHeroChrome } from "@/hooks/use-hero-chrome";
@@ -156,7 +157,11 @@ export function SiteHeader({
       <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6">
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => {
+            const match = pathname?.match(/^\/product\/([^/]+)/);
+            if (match) returnFromProduct(router, decodeURIComponent(match[1]));
+            else router.back();
+          }}
           className="press glass inline-flex h-11 items-center gap-1 rounded-full px-4 text-sm"
         >
           <ChevronLeft className="size-4" strokeWidth={1.75} />

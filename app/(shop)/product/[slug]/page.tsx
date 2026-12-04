@@ -8,10 +8,13 @@ import { getResolvedTryOnSettings, isTryOnAiConfigured } from "@/lib/try-on-sett
 
 export default async function ProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ try?: string }>;
 }) {
   const { slug } = await params;
+  const query = await searchParams;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
   const [newest, shop, tryOnSettings, tryOnReady, auth] = await Promise.all([
@@ -39,6 +42,7 @@ export default async function ProductPage({
           sizeGuideNote={shop.sizeGuideNote}
           tryOnEnabled={tryOnEnabled}
           signedIn={Boolean(auth.userId)}
+          openTryOn={query.try === "1"}
         />
       </div>
     </div>

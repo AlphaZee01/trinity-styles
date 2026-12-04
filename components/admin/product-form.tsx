@@ -243,6 +243,7 @@ export function ProductForm({
   const [colorList, setColorList] = useState(startingColors);
   const [pending, setPending] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [removeBackground, setRemoveBackground] = useState(false);
   const photos = imageUrls(draft.images);
 
   function updateVariant(index: number, patch: Partial<VariantDraft>) {
@@ -386,15 +387,25 @@ export function ProductForm({
       }}
     >
       <section className="glass space-y-4 rounded-3xl p-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-heading text-2xl tracking-tight">Photos</h2>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 shrink-0 accent-primary"
+              checked={removeBackground}
+              disabled={uploading}
+              onChange={(event) => setRemoveBackground(event.target.checked)}
+            />
+            Remove background
+          </label>
           <button
             type="button"
             className="press inline-flex h-11 items-center rounded-full border border-foreground px-4 text-sm disabled:opacity-50"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
           >
-            {uploading ? "Uploading…" : "Upload photo"}
+            {uploading ? (removeBackground ? "Removing background…" : "Uploading…") : "Upload photo"}
           </button>
           <input
             ref={fileRef}
@@ -409,11 +420,12 @@ export function ProductForm({
               try {
                 const body = new FormData();
                 body.set("file", file);
+                if (removeBackground) body.set("removeBackground", "1");
                 const response = await fetch("/api/admin/upload", { method: "POST", body });
                 const json = await response.json();
                 if (!response.ok) throw new Error(json.error ?? "Upload failed");
                 setPhotos([...photos, json.url]);
-                toast.success("Image uploaded");
+                toast.success(removeBackground ? "Background removed" : "Image uploaded");
               } catch (error) {
                 toast.error(error instanceof Error ? error.message : "Upload failed");
               } finally {
