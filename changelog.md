@@ -2,6 +2,7 @@
 
 ## 2026-12-04
 
+- The product router type includes prefetch so production builds pass TypeScript.
 - Opening a product uses React view transitions on the runway, collection, and gallery so the photo can grow into the product page again.
 - Vercel installs skip ONNX Runtime CUDA binaries so deploys finish on Linux.
 

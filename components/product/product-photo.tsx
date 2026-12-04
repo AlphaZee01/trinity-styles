@@ -10,6 +10,7 @@ export function productPhotoName(slug: string) {
 type ProductRouter = {
   push: (href: string) => void;
   back: () => void;
+  prefetch: (href: string) => void;
 };
 
 const MORPH_KEY = "trinity-styles-morph";
