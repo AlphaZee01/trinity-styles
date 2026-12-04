@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04
+
+- Vercel installs skip ONNX Runtime CUDA binaries so deploys finish on Linux.
+
 ## 2026-12-01
 
 - A phone on the same network can load the live dev site, including the runway and collection motion.
